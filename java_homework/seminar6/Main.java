@@ -1,4 +1,4 @@
-package javahomework5;
+package javahomework6;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -7,22 +7,21 @@ import java.util.List;
 
 public class Main {
     public static void main(String[] args) {
-        // 7. Массив родительского типа с наследниками
         SeriesFunction[] functions = new SeriesFunction[]{
                 new SinFunction(Math.PI / 6, 15, "Вычисление синуса 30 градусов"),
                 new CosFunction(Math.PI / 3, 15, true),
                 new SinFunction(1.0, 10, "Вычисление синуса 1 радиана"),
-                new CosFunction(0.0, 5, true)
+                new CosFunction(0.0, 5, true),
+                new ExpFunction(1.0, 12)
         };
 
-        System.out.println("--- 8. Полиморфный обход массива ---");
+        System.out.println("--- 8. Полиморфный обход (enum + switch в describe()/category()) ---");
         for (SeriesFunction func : functions) {
             System.out.println(func);
-            if (func instanceof SinFunction) {
-                System.out.println("   Разница с Math.sin: " + Math.abs(Math.sin(func.getX()) - func.calculate()));
-            } else if (func instanceof CosFunction) {
-                System.out.println("   Разница с Math.cos: " + Math.abs(Math.cos(func.getX()) - func.calculate()));
-            }
+            CalculationResult r = func.evaluate();               // record
+            System.out.printf("   Категория: %s | Чётность: %s%n",
+                    r.type().category(), r.type().getParity());  // switch
+            System.out.println("   " + r);
             System.out.println();
         }
 
@@ -30,26 +29,19 @@ public class Main {
         SinFunction s1 = new SinFunction(1.0, 15, "Тест");
         SinFunction s2 = new SinFunction(1.0, 15, "Тест");
         SinFunction s3 = new SinFunction(1.0, 15, "Другое описание");
-        System.out.println("s1: " + s1.hashCode());
-        System.out.println("s2: " + s2.hashCode());
-        System.out.println("s1.equals(s2): " + s1.equals(s2)); // true
-        System.out.println("s3: " + s3.hashCode());
-        System.out.println("s1.equals(s3): " + s1.equals(s3)); // false
+        System.out.println("s1.equals(s2): " + s1.equals(s2));
+        System.out.println("s1.equals(s3): " + s1.equals(s3));
         System.out.println();
 
-        // 9. Сортировка массива стандартным средством через Comparable
         System.out.println("--- 9. Сортировка массива: Arrays.sort (Comparable) ---");
-        System.out.println("До сортировки:");
+        System.out.println("До: ");
         for (SeriesFunction f : functions) System.out.printf("   %.6f | %s%n", f.calculate(), f);
-
-        Arrays.sort(functions); // использует SeriesFunction.compareTo
-
-        System.out.println("После сортировки (по вычисленному значению):");
+        Arrays.sort(functions);
+        System.out.println("После:");
         for (SeriesFunction f : functions) System.out.printf("   %.6f | %s%n", f.calculate(), f);
         System.out.println();
 
-        // 10. То же самое для списка общего типа — Collections.sort
-        System.out.println("--- 10. Сортировка List<SeriesFunction>: Collections.sort ---");
+        System.out.println("--- 10. Сортировка List<SeriesFunction> ---");
         List<SeriesFunction> list = new ArrayList<>(List.of(
                 new CosFunction(0.0, 5, true),
                 new SinFunction(1.0, 10, "sin 1"),
@@ -57,5 +49,22 @@ public class Main {
         ));
         Collections.sort(list);
         for (SeriesFunction f : list) System.out.printf("   %.6f | %s%n", f.calculate(), f);
+        System.out.println();
+
+        System.out.println("--- 11. Сортировка записей CalculationResult (Comparable) ---");
+        List<CalculationResult> results = new ArrayList<>();
+        for (SeriesFunction f : functions) results.add(f.evaluate());
+        results.add(new SinFunction(2.0, 3, "низкая точность").evaluate());
+        results.add(new ExpFunction(0.5, 4).evaluate());
+        Collections.sort(results);
+        for (CalculationResult r : results) System.out.println("   " + r);
+        System.out.println();
+
+        System.out.println("--- 12. Неизменяемость записи: 'изменение' → новая запись ---");
+        CalculationResult low  = new SinFunction(1.0, 5,  "sin(1)").evaluate();
+        CalculationResult high = new SinFunction(1.0, 15, "sin(1)").evaluate();
+        System.out.println("Точность 5:  " + low);
+        System.out.println("Точность 15: " + high);
+        System.out.println("Исходная запись low не изменилась: " + low);
     }
 }
